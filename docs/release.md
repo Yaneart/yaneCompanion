@@ -1,7 +1,7 @@
-# Выпуск yaneCompanion 0.3.1
+# Выпуск yaneCompanion 0.3.2
 
-Репозиторий распространения — `Yaneart/yaneCompanion`, тег — `0.3.1`,
-название выпуска — **yaneCompanion 0.3.1**.
+Репозиторий распространения — `Yaneart/yaneCompanion`, тег — `0.3.2`,
+название выпуска — **yaneCompanion 0.3.2**.
 Для обновлений предусмотрен отдельный `release.json` в публичной ветке `updates`.
 Ветка позволяет обновлять подпись манифеста независимо от опубликованных пакетов.
 Для выпуска требуется точный HTTPS-адрес yaneMedia. На странице GitHub в блоке About
@@ -19,7 +19,8 @@
 
 ```powershell
 $go = (Resolve-Path .\.tools\go\bin\go.exe).Path
-$version = '0.3.1'
+$version = '0.3.2'
+$sequence = [uint64](Get-Content -LiteralPath $previousManifest -Raw | ConvertFrom-Json).sequence + 1
 $base = "https://github.com/Yaneart/yaneCompanion/releases/download/$version"
 $feed = 'https://raw.githubusercontent.com/Yaneart/yaneCompanion/updates/release.json'
 $release = @{
@@ -31,13 +32,13 @@ $release = @{
 }
 & .\scripts\package.ps1 @release -Target windows-amd64 -AllowUnsignedWindows
 & .\scripts\package.ps1 @release -Target linux-amd64
-& .\scripts\release-manifest.ps1 -Go $go -Version $version -Sequence 2 `
+& .\scripts\release-manifest.ps1 -Go $go -Version $version -Sequence $sequence `
   -ReleaseBaseUrl $base -PublicKey $publicKey -KeyFile $keyFile `
   -PreviousManifest $previousManifest -AllowUnsignedWindows
 ```
 
-`$previousManifest` должен указывать на опубликованный манифест `0.3.0`.
-Для проверки отката положите исходные четыре пакета `0.3.0` в `dist/packages`
+`$previousManifest` должен указывать на опубликованный манифест `0.3.1`.
+Для проверки отката положите исходные четыре пакета `0.3.1` в `dist/packages`
 рядом с новыми пакетами. Проверьте `dist/packages/packages.json` и подпись `release.json` командой
 `go run ./cmd/release-manifest -manifest dist/packages/release.json -public-key <public-key> -packages dist/packages`.
 Для будущего выпуска с Authenticode не передавайте `-AllowUnsignedWindows`. При
@@ -71,14 +72,14 @@ python3 scripts/publish-release.py --publish
 При ручной публикации выполните первые два пункта. После публикации GitHub
 выполните шаги для сайта и приёмки.
 
-1. Владелец открывает репозиторий и публикует релиз `0.3.1`. В Assets загружает четыре
+1. Владелец открывает репозиторий и публикует релиз `0.3.2`. В Assets загружает четыре
    пакета из `packages.json` и сам `packages.json` с контрольными суммами. Проверяет
    анонимное скачивание и SHA-256 каждого файла. Опубликованные пакеты сохраняются
    по своим версионным URL. Исправленный пакет получает новую версию и тег.
 2. Владелец публикует `release.json` в ветку `updates` после проверки пакетов.
    Проверяет загрузку манифеста по закреплённому адресу и через «Поддержка» в приложении.
 3. Соберите Public frontend с `VITE_COMPANION_DOWNLOAD_BASE_URL`, равным `$base`,
-   и `VITE_COMPANION_DOWNLOAD_VERSION=0.3.1`. В Docker Compose передайте их через
+   и `VITE_COMPANION_DOWNLOAD_VERSION=0.3.2`. В Docker Compose передайте их через
    окружение или корневой `.env`. Проверьте три кнопки загрузки, команды установки
    Linux и ссылку «Все версии на GitHub».
 4. На HTTPS-сайте пройдите чистую установку, запуск из меню и через ссылку сайта,
@@ -92,11 +93,11 @@ python3 scripts/publish-release.py --publish
 Исправлены права на ярлык, иконки меню и трея и шрифт в пакетах Linux.
 Меню приложений и трей могут читать эти файлы после установки пакета.
 
-- Windows x64 — `yanecompanion-0.3.1-windows-amd64-setup.exe`. Установщик без
+- Windows x64 — `yanecompanion-0.3.2-windows-amd64-setup.exe`. Установщик без
   Authenticode, Windows может показать предупреждение о неизвестном издателе.
-- Debian 12 и Ubuntu 24.04 x64 — `yanecompanion_0.3.1_amd64.deb`.
-- Arch Linux x64 — `yanecompanion-bin-0.3.1-1-x86_64.pkg.tar.zst`.
-- Linux x64 — `yanecompanion-0.3.1-linux-amd64.tar.gz`.
+- Debian 12 и Ubuntu 24.04 x64 — `yanecompanion_0.3.2_amd64.deb`.
+- Arch Linux x64 — `yanecompanion-bin-0.3.2-1-x86_64.pkg.tar.zst`.
+- Linux x64 — `yanecompanion-0.3.2-linux-amd64.tar.gz`.
 
 Контрольные суммы SHA-256 находятся в `packages.json` этого релиза.
 

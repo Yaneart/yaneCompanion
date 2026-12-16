@@ -34,11 +34,13 @@ func (e *Error) Error() string             { return e.Code }
 func denied(status int, code string) error { return &Error{status, code} }
 
 type File struct {
-	Ref  string `json:"fileRef"`
-	Name string `json:"name"`
-	Size int64  `json:"size"`
+	Index int    `json:"fileIndex"`
+	Ref   string `json:"fileRef"`
+	Name  string `json:"name"`
+	Size  int64  `json:"size"`
 }
 type Snapshot struct {
+	InfoHash   string        `json:"infoHash,omitempty"`
 	ID         string        `json:"sessionId"`
 	Revision   int           `json:"revision"`
 	State      string        `json:"state"`
@@ -431,10 +433,11 @@ func (m *Manager) load(ctx context.Context, s *session, input locator.Input) {
 		if err != nil {
 			m.fail(s, failureCode)
 		} else {
+			s.snapshot.InfoHash = s.hash
 			for _, file := range files {
 				ref := secret(16)
 				s.files[ref] = file
-				s.snapshot.Files = append(s.snapshot.Files, File{ref, strings.ReplaceAll(file.Path, "\\", "/"), file.Length})
+				s.snapshot.Files = append(s.snapshot.Files, File{file.Index, ref, strings.ReplaceAll(file.Path, "\\", "/"), file.Length})
 			}
 			s.snapshot.State = "awaiting_file"
 			s.owner.operations[s.pending].operation.State = "ready"

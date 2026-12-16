@@ -1,4 +1,4 @@
-param([string]$Go = 'go', [string]$Version = '0.3.1-dev')
+param([string]$Go = 'go', [string]$Version = '0.3.2-dev')
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
 $buildScript = Join-Path $PSScriptRoot 'build.ps1'

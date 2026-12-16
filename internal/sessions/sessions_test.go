@@ -41,7 +41,10 @@ func TestHeartbeatKeepsOnlyOwnedIdleMetadataAlive(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	waitSnapshot(t, m, c, admission.SessionID, "awaiting_file")
+	snapshot := waitSnapshot(t, m, c, admission.SessionID, "awaiting_file")
+	if snapshot.InfoHash != strings.Repeat("a", 40) || snapshot.Files[1].Index != 2 {
+		t.Fatal("lost torrent identity")
+	}
 	before := e.checks.Load()
 	if _, err := m.Heartbeat(origin, c.Token); err != nil || e.checks.Load() != before+1 {
 		t.Fatal("owned torrent metadata not kept alive")
